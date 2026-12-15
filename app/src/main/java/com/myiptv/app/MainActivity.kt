@@ -1,22 +1,34 @@
 package com.myiptv.app
 
-import android.graphics.Color
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 
 class MainActivity : AppCompatActivity() {
+
+    private var player: ExoPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val textView = TextView(this)
-        textView.text = "My IPTV চালু হয়েছে"
-        textView.textSize = 36f
-        textView.setTextColor(Color.WHITE)
-        textView.gravity = Gravity.CENTER
+        val playerView = PlayerView(this)
+        setContentView(playerView)
 
-        setContentView(textView)
+        val exo = ExoPlayer.Builder(this).build()
+        playerView.player = exo
+        exo.setMediaItem(
+            MediaItem.fromUri("https://test-streams.mux.dev/x36xhzz/x3.m3u8")
+        )
+        exo.prepare()
+        exo.playWhenReady = true
+        player = exo
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        player?.release()
+        player = null
     }
 }
